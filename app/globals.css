@@ -1,0 +1,35 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Import Font Elegan & Modern */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Playfair+Display:wght@700;900&display=swap");
+
+/* Custom Scrollbar agar rapi */
+::-webkit-scrollbar {
+    width: 8px;
+}
+::-webkit-scrollbar-track {
+    background: #f4f7f2;
+}
+::-webkit-scrollbar-thumb {
+    background: #d4af37;
+    border-radius: 4px;
+}
+
+/* Glassmorphism Effect untuk Card */
+.glass-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* Custom Radio Button Style */
+.radio-custom:checked + div {
+    background-color: #1a4d2e;
+    color: white;
+    border-color: #1a4d2e;
+}
+.radio-custom:checked + div svg {
+    display: block;
+}
