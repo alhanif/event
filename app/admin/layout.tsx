@@ -1,9 +1,16 @@
-"use client"; // Diperlukan karena kita menggunakan useEffect dan Cookies
+"use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import Cookies from "js-cookie";
-import { Users, Smartphone, Globe, LogOut, Calendar } from "lucide-react";
+import {
+  Users,
+  Smartphone,
+  Globe,
+  LogOut,
+  Calendar,
+  LayoutDashboard, // Tambahkan ikon ini
+} from "lucide-react";
 
 export default function AdminLayout({
   children,
@@ -16,8 +23,6 @@ export default function AdminLayout({
 
   useEffect(() => {
     const token = Cookies.get("admin_token");
-
-    // Jika tidak ada token dan bukan di halaman login, tendang ke login
     if (!token && pathname !== "/admin/login") {
       router.replace("/admin/login");
     } else {
@@ -32,12 +37,10 @@ export default function AdminLayout({
     router.replace("/admin/login");
   };
 
-  // Jika sedang mengecek auth, jangan tampilkan apa-apa dulu (cegah flashing content)
   if (!isAuthorized && pathname !== "/admin/login") {
     return <div className="min-h-screen bg-gray-900" />;
   }
 
-  // Jika di halaman login, jangan tampilkan sidebar
   if (pathname === "/admin/login") {
     return <>{children}</>;
   }
@@ -46,24 +49,41 @@ export default function AdminLayout({
     <div className="flex min-h-screen bg-slate-50">
       {/* Sidebar */}
       <aside className="w-64 bg-gray-900 text-white p-6 shadow-xl flex flex-col fixed h-full">
-        <h2 className="text-2xl font-bold text-accent mb-8">Admin Panel</h2>
+        <h2 className="text-2xl font-bold text-emerald-500 mb-8">
+          Admin Panel
+        </h2>
 
-        <nav className="space-y-4 flex-1">
+        <nav className="space-y-2 flex-1">
+          {/* MENU DASHBOARD - BARU */}
+          <Link
+            href="/admin"
+            className={`flex items-center gap-3 py-2 px-4 rounded-lg transition-colors ${
+              pathname === "/admin"
+                ? "bg-emerald-600 text-white"
+                : "hover:bg-gray-800 text-gray-400"
+            }`}
+          >
+            <LayoutDashboard size={18} /> Dashboard
+          </Link>
+
+          {/* KELOLA EVENT */}
           <Link
             href="/admin/events"
             className={`flex items-center gap-3 py-2 px-4 rounded-lg transition-colors ${
               pathname.includes("/admin/events")
-                ? "bg-primary text-white"
+                ? "bg-emerald-600 text-white"
                 : "hover:bg-gray-800 text-gray-400"
             }`}
           >
             <Calendar size={18} /> Kelola Event
           </Link>
+
+          {/* DAFTAR PESERTA - PERBAIKAN PATH */}
           <Link
-            href="/admin"
+            href="/admin/participants"
             className={`flex items-center gap-3 py-2 px-4 rounded-lg transition-colors ${
-              pathname === "/admin"
-                ? "bg-primary text-white"
+              pathname.includes("/admin/participants")
+                ? "bg-emerald-600 text-white"
                 : "hover:bg-gray-800 text-gray-400"
             }`}
           >
@@ -74,7 +94,7 @@ export default function AdminLayout({
             href="/admin/whatsapp"
             className={`flex items-center gap-3 py-2 px-4 rounded-lg transition-colors ${
               pathname === "/admin/whatsapp"
-                ? "bg-primary text-white"
+                ? "bg-emerald-600 text-white"
                 : "hover:bg-gray-800 text-gray-400"
             }`}
           >
@@ -84,7 +104,7 @@ export default function AdminLayout({
           <div className="pt-4 border-t border-gray-700">
             <Link
               href="/"
-              className="flex items-center gap-3 py-2 px-4 text-gray-400 hover:text-accent transition-colors"
+              className="flex items-center gap-3 py-2 px-4 text-gray-400 hover:text-emerald-400 transition-colors"
             >
               <Globe size={18} /> Lihat Landing Page
             </Link>
@@ -101,7 +121,7 @@ export default function AdminLayout({
       </aside>
 
       {/* Content Area */}
-      <main className="flex-1 ml-64 min-h-screen">{children}</main>
+      <main className="flex-1 ml-64 min-h-screen bg-slate-50">{children}</main>
     </div>
   );
 }

@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useMemo } from "react";
+import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import dynamic from "next/dynamic";
@@ -16,7 +16,7 @@ import {
   Users,
 } from "lucide-react";
 
-// Import Rich Text Editor secara dinamis (Client-side only)
+// Import Rich Text Editor secara dinamis
 import "react-quill-new/dist/quill.snow.css";
 const ReactQuill = dynamic(() => import("react-quill-new"), {
   ssr: false,
@@ -29,7 +29,6 @@ export default function CreateEvent() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
 
-  // 1. State Data Teks
   const [formData, setFormData] = useState({
     title: "",
     location: "",
@@ -38,7 +37,6 @@ export default function CreateEvent() {
     description: "",
   });
 
-  // 2. State Media & Preview
   const [files, setFiles] = useState<{
     flyer: File | null;
     banner: File | null;
@@ -47,11 +45,8 @@ export default function CreateEvent() {
     banner: null,
   });
   const [previews, setPreviews] = useState({ flyer: "", banner: "" });
-
-  // 3. State Custom Form Schema
   const [customFields, setCustomFields] = useState<any[]>([]);
 
-  // Handler File Upload
   const handleFileChange = (
     e: React.ChangeEvent<HTMLInputElement>,
     type: "flyer" | "banner",
@@ -63,7 +58,6 @@ export default function CreateEvent() {
     }
   };
 
-  // Handler Custom Form
   const addField = () => {
     setCustomFields([
       ...customFields,
@@ -85,10 +79,14 @@ export default function CreateEvent() {
     e.preventDefault();
     setLoading(true);
 
+    // NORMALISASI WAKTU KE ASIA/JAKARTA
+    // Mengonversi input datetime-local ke ISO String yang dipahami Backend
+    const eventDate = new Date(formData.date).toISOString();
+
     const data = new FormData();
     data.append("title", formData.title);
     data.append("location", formData.location);
-    data.append("date", formData.date);
+    data.append("date", eventDate); // Kirim dalam format ISO
     data.append("quota", formData.quota.toString());
     data.append("description", formData.description);
     data.append("formSchema", JSON.stringify(customFields));
@@ -103,6 +101,7 @@ export default function CreateEvent() {
       });
 
       if (response.ok) router.push("/admin/events");
+      else alert("Gagal menyimpan event. Cek koneksi backend.");
     } catch (error) {
       console.error("Error saving event:", error);
     } finally {
@@ -110,18 +109,8 @@ export default function CreateEvent() {
     }
   };
 
-  const quillModules = {
-    toolbar: [
-      [{ header: [1, 2, false] }],
-      ["bold", "italic", "underline"],
-      [{ list: "ordered" }, { list: "bullet" }],
-      ["link", "clean"],
-    ],
-  };
-
   return (
     <div className="p-8 max-w-6xl mx-auto bg-slate-50 min-h-screen">
-      {/* Header */}
       <div className="mb-8 flex items-center justify-between">
         <div className="flex items-center gap-4">
           <Link
@@ -140,7 +129,6 @@ export default function CreateEvent() {
         onSubmit={handleSubmit}
         className="grid grid-cols-1 lg:grid-cols-3 gap-8"
       >
-        {/* KOLOM KIRI: Detail Konten */}
         <div className="lg:col-span-2 space-y-6">
           <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-6">
             <h2 className="text-lg font-bold text-slate-800 flex items-center gap-2 border-b pb-3 text-emerald-800">
@@ -156,7 +144,7 @@ export default function CreateEvent() {
                   type="text"
                   required
                   placeholder="Contoh: Seminar Internasional Teknologi"
-                  className="w-full p-3 border border-slate-300 rounded-xl text-slate-900 focus:ring-2 focus:ring-emerald-500/20 outline-none"
+                  className="w-full p-3 border border-slate-300 rounded-xl text-slate-900 outline-none focus:ring-2 focus:ring-emerald-500/20"
                   onChange={(e) =>
                     setFormData({ ...formData, title: e.target.value })
                   }
@@ -188,20 +176,25 @@ export default function CreateEvent() {
                     type="text"
                     required
                     placeholder="Nama Tempat/Gedung"
-                    className="w-full p-3 border border-slate-300 rounded-xl text-slate-900"
+                    className="w-full p-3 border border-slate-300 rounded-xl text-slate-900 outline-none focus:ring-2 focus:ring-emerald-500/20"
                     onChange={(e) =>
                       setFormData({ ...formData, location: e.target.value })
                     }
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-sm font-semibold text-slate-700 flex items-center gap-1">
-                    <Calendar size={14} /> Waktu Pelaksanaan
+                  <label className="text-sm font-semibold text-slate-700 flex items-center gap-1 justify-between">
+                    <span className="flex items-center gap-1">
+                      <Calendar size={14} /> Waktu Pelaksanaan
+                    </span>
+                    <span className="text-[10px] bg-slate-100 px-1.5 rounded text-slate-500 font-bold tracking-tight">
+                      WIB (GMT+7)
+                    </span>
                   </label>
                   <input
                     type="datetime-local"
                     required
-                    className="w-full p-3 border border-slate-300 rounded-xl text-slate-900"
+                    className="w-full p-3 border border-slate-300 rounded-xl text-slate-900 outline-none focus:ring-2 focus:ring-emerald-500/20"
                     onChange={(e) =>
                       setFormData({ ...formData, date: e.target.value })
                     }
@@ -211,11 +204,11 @@ export default function CreateEvent() {
             </div>
           </div>
 
-          {/* Custom Form Builder */}
           <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+            {/* Custom Field Builder Tetap Sama */}
             <div className="flex justify-between items-center border-b pb-3">
               <h2 className="text-lg font-bold text-slate-800">
-                Pendaftaran Kustom
+                Form Pendaftaran Kustom
               </h2>
               <button
                 type="button"
@@ -232,7 +225,7 @@ export default function CreateEvent() {
                   className="flex gap-3 p-4 bg-slate-50 rounded-xl border border-slate-200 border-dashed"
                 >
                   <input
-                    placeholder="Contoh: Ukuran Baju"
+                    placeholder="Label (Contoh: Domisili)"
                     className="flex-1 p-2 text-sm border border-slate-300 rounded-lg text-slate-900"
                     onChange={(e) =>
                       updateField(field.id, "label", e.target.value)
@@ -245,7 +238,7 @@ export default function CreateEvent() {
                     }
                   >
                     <option value="text">Teks</option>
-                    <option value="select">Pilihan Ganda</option>
+                    <option value="select">Pilihan</option>
                     <option value="number">Angka</option>
                   </select>
                   {field.type === "select" && (
@@ -266,16 +259,10 @@ export default function CreateEvent() {
                   </button>
                 </div>
               ))}
-              {customFields.length === 0 && (
-                <p className="text-center text-slate-400 text-xs py-4 italic">
-                  Hanya mengumpulkan Nama & WhatsApp (Default)
-                </p>
-              )}
             </div>
           </div>
         </div>
 
-        {/* KOLOM KANAN: Media & Submit */}
         <div className="space-y-6">
           <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-6">
             <h2 className="text-lg font-bold text-slate-800 flex items-center gap-2 border-b pb-3 text-emerald-800">
@@ -368,7 +355,6 @@ export default function CreateEvent() {
         </div>
       </form>
 
-      {/* Styles untuk Quill agar tampil cantik */}
       <style jsx global>{`
         .ql-toolbar.ql-snow {
           border: 1px solid #cbd5e1;
