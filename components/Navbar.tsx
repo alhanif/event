@@ -1,3 +1,4 @@
+import Link from "next/link"; // Tambahkan import ini
 import { User } from "lucide-react";
 
 export default function Navbar() {
@@ -13,10 +14,15 @@ export default function Navbar() {
             SurauTV
           </div>
         </div>
-        <button className="hidden md:flex items-center gap-2 bg-white/10 hover:bg-white/20 px-4 py-2 rounded-full text-sm font-medium transition-all text-white border border-white/10">
+
+        {/* PERBAIKAN: Menggunakan Link agar tombol bisa diklik dan berpindah halaman */}
+        <Link
+          href="/admin"
+          className="hidden md:flex items-center gap-2 bg-white/10 hover:bg-white/20 px-4 py-2 rounded-full text-sm font-medium transition-all text-white border border-white/10 cursor-pointer"
+        >
           <User size={16} />
           <span>Area Admin</span>
-        </button>
+        </Link>
       </div>
     </nav>
   );
